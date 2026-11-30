@@ -4,136 +4,228 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Artist Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b0b0d;
-    --panel: #16161b;
-    --text: #f1f1f3;
-    --muted: #9a9aa2;
-    --accent: #d49a25;
-    --err: #e05a5a;
+    --rust: #c8922a;
+    --rust-lt: #e8ad4a;
+    --cream: #f2ede3;
+    --tan: #c4a97c;
+    --dark: #0d0c0b;
+    --dark2: #161412;
+    --dark3: #1e1c19;
+    --dark4: #252220;
+    --border: rgba(200,146,42,0.18);
+    --muted: rgba(232,224,212,0.5);
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: Barlow, sans-serif;
+    background: var(--dark);
+    color: #e8e0d4;
+    overflow-x: hidden;
+    padding-bottom: 90px;
   }
   .hero {
     position: relative;
-    padding: 56px 20px 28px;
+    padding: 64px 20px 32px;
     text-align: center;
     background-size: cover;
     background-position: center;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--dark2);
   }
   .hero::before {
     content: '';
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(11,11,13,.85));
+    background: linear-gradient(180deg, rgba(0,0,0,.4), rgba(13,12,11,.9));
   }
   .hero > * { position: relative; z-index: 1; }
-  .hero h1 {
-    margin: 0 0 6px;
-    font-size: 26px;
+  .hero-eyebrow {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: .7rem; letter-spacing: .35em; text-transform: uppercase;
+    color: var(--rust); margin-bottom: .4rem;
   }
-  .hero p.tagline { margin: 0; color: #e5e5e8; font-size: 14px; }
+  .hero h1 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    letter-spacing: .08em;
+    margin: 0 0 8px;
+    color: var(--cream);
+  }
+  .hero p.tagline { margin: 0; color: var(--tan); font-size: 14px; opacity: .9; }
 
   .roster-row {
     display: flex;
     gap: 14px;
     overflow-x: auto;
-    padding: 16px 16px 4px;
+    padding: 18px 16px 6px;
     -webkit-overflow-scrolling: touch;
   }
   .roster-chip {
     flex: 0 0 auto;
     text-align: center;
-    width: 68px;
+    width: 76px;
   }
   .roster-chip img {
-    width: 60px; height: 60px;
+    width: 66px; height: 66px;
     border-radius: 50%;
     object-fit: cover;
-    background: #222;
-    border: 2px solid #2a2a2f;
+    background: var(--dark4);
+    border: 2px solid var(--border);
   }
   .roster-chip .name {
+    font-family: "Barlow Condensed", sans-serif;
     font-size: 11px;
-    color: var(--muted);
-    margin-top: 4px;
+    letter-spacing: .04em;
+    color: var(--tan);
+    margin-top: 6px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  main { max-width: 680px; margin: 0 auto; padding: 8px 16px 24px; }
+
+  .section-header { padding: 24px 2px 10px; }
+  .section-eyebrow {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: .62rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--rust); margin-bottom: .4rem;
+  }
+  .section-title {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    letter-spacing: .08em;
+    color: var(--cream);
+  }
+  .gold-rule { height: 1px; background: linear-gradient(to right, var(--rust), transparent); margin-top: 10px; }
 
   .album {
-    background: var(--panel);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 16px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 18px;
   }
   .album-head {
     display: flex;
-    gap: 12px;
+    gap: 14px;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .album-head img {
-    width: 56px; height: 56px;
+    width: 60px; height: 60px;
     object-fit: cover;
-    border-radius: 8px;
-    background: #222;
+    background: var(--dark4);
     flex-shrink: 0;
+    border: 1px solid var(--border);
   }
-  .album-title { font-weight: 600; font-size: 16px; }
+  .album-title {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: .05em;
+    color: var(--cream);
+  }
+  .album-count {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: .65rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-  .song-row {
-    display: flex;
+  .track-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0,1fr) 32px;
     align-items: center;
-    gap: 10px;
-    padding: 9px 0;
-    border-top: 1px solid #242428;
+    gap: .75rem;
+    padding: .62rem 0;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
   }
-  .song-row:first-of-type { border-top: none; }
-  .song-cover {
-    width: 38px; height: 38px;
-    border-radius: 6px;
-    object-fit: cover;
-    background: #222;
-    flex-shrink: 0;
+  .track-row:first-of-type { border-top: none; }
+  .track-row:hover .track-title { color: var(--rust-lt); }
+  .track-row.playing .track-title { color: var(--rust); }
+  .track-num { font-size: .68rem; color: var(--muted); text-align: right; }
+  .track-info { min-width: 0; }
+  .track-title {
+    font-size: .92rem;
+    color: var(--cream);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: color .2s;
   }
-  .song-info { flex: 1; min-width: 0; }
-  .song-title { font-size: 14px; }
-  .song-artist { font-size: 11px; color: var(--muted); }
-  audio {
-    height: 32px;
-    width: 100%;
-    margin-top: 6px;
+  .track-artist { font-size: .68rem; color: var(--muted); margin-top: 1px; }
+  .track-play-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--rust); font-size: .62rem; cursor: pointer;
+    border-radius: 2px;
   }
-  .song-main { width: 100%; }
+  .track-row.playing .track-play-btn { background: var(--rust); color: var(--dark); border-color: var(--rust); }
 
   footer {
     text-align: center;
     color: var(--muted);
-    font-size: 12px;
-    padding: 30px 20px 50px;
+    font-size: 11px;
+    padding: 24px 20px 24px;
+    font-family: "Barlow Condensed", sans-serif;
+    letter-spacing: .05em;
   }
-  footer a { color: var(--accent); text-decoration: none; }
+  footer a { color: var(--rust); text-decoration: none; }
   .state-msg {
     text-align: center;
     color: var(--muted);
-    padding: 70px 20px;
+    padding: 60px 20px;
     font-size: 15px;
+    font-family: "Barlow Condensed", sans-serif;
   }
-  .state-msg.err { color: var(--err); }
+  .state-msg.err { color: #d97a5a; }
+
+  /* ---------- bottom sticky player (matches hellotexasrecords.com artist sites) ---------- */
+  #player {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: color-mix(in srgb, var(--dark) 97%, transparent);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: .7rem 1.25rem;
+    transform: translateY(100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+  }
+  #player.visible { display: grid; transform: translateY(0); }
+  .p-info { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .p-thumb { width: 40px; height: 40px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); background: var(--dark4); }
+  .p-title { font-family: "Bebas Neue", sans-serif; font-size: .95rem; letter-spacing: .03em; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-sub { font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .p-controls { display: flex; align-items: center; flex-direction: column; flex: 1 1 0; gap: .4rem; min-width: 0; }
+  .p-btn-row { display: flex; align-items: center; gap: 1.1rem; }
+  .p-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: .85rem; padding: .2rem; transition: color .2s; }
+  .p-btn:hover { color: var(--rust-lt); }
+  .progress-wrap { height: 3px; background: var(--border); width: 100%; max-width: 480px; cursor: pointer; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(to right, var(--rust), var(--rust-lt)); }
+  .p-times { display: flex; justify-content: space-between; width: 100%; max-width: 480px; }
+  .p-times span { font-family: monospace; font-size: .55rem; color: var(--muted); opacity: .8; }
+
+  @media (max-width: 600px) {
+    #player { grid-template-columns: 1fr !important; padding: .5rem .85rem !important; gap: .3rem !important; }
+    .p-thumb { width: 32px !important; height: 32px !important; }
+    .p-title { font-size: .8rem !important; }
+    .p-btn-row { gap: .8rem; }
+  }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
   <div class="hero" id="hero">
+    <div class="hero-eyebrow">Hello Texas Records</div>
     <h1 id="labelName">Loading&hellip;</h1>
     <p class="tagline" id="labelTagline"></p>
   </div>
@@ -144,6 +236,26 @@
   <footer>
     An artist of <a href="https://hellotexasrecords.com" target="_blank" rel="noopener">Hello Texas Records</a>
   </footer>
+
+  <audio id="audio" preload="none"></audio>
+  <div id="player">
+    <div class="p-info">
+      <img class="p-thumb" id="p-thumb" alt="">
+      <div style="min-width:0">
+        <div class="p-title" id="p-title"></div>
+        <div class="p-sub" id="p-sub"></div>
+      </div>
+    </div>
+    <div class="p-controls">
+      <div class="p-btn-row">
+        <button class="p-btn" onclick="prevTrack()" aria-label="Previous">&#9664;&#9664;</button>
+        <button class="p-btn" id="p-playbtn" onclick="togglePlay()" aria-label="Play/Pause">&#9654;</button>
+        <button class="p-btn" onclick="nextTrack()" aria-label="Next">&#9654;&#9654;</button>
+      </div>
+      <div class="progress-wrap" id="progressWrap" onclick="seek(event)"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="p-times"><span id="p-current">0:00</span><span id="p-duration">0:00</span></div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -159,6 +271,10 @@
         document.getElementById('labelName').textContent = 'Artist Space';
         return;
       }
+
+      var audio = document.getElementById('audio');
+      var playOrder = [];   // flat list of songs in on-screen order
+      var currentPos = -1;  // index into playOrder
 
       Promise.all([
         fetch('./data/catalog-' + encodeURIComponent(labelId) + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { songs: [], artists: [] }; }),
@@ -181,17 +297,18 @@
 
         if (site && site.background) {
           document.getElementById('hero').style.backgroundImage =
-            'linear-gradient(180deg, rgba(0,0,0,.25), rgba(11,11,13,.9)), url("' + site.background + '")';
+            'linear-gradient(180deg, rgba(0,0,0,.4), rgba(13,12,11,.9)), url("' + site.background + '")';
         }
 
         var rosterRow = document.getElementById('rosterRow');
         (catalog.artists || []).forEach(function (a) {
-          var photo = site && site.rosterPhotos && site.rosterPhotos[a.id];
+          var photo = (site && site.rosterPhotos && site.rosterPhotos[a.id]) || a.htrRosterPhoto || '';
           var chip = document.createElement('div');
           chip.className = 'roster-chip';
           chip.innerHTML =
-            '<img src="' + (photo || '') + '" alt="">' +
-            '<div class="name">' + (a.name || '') + '</div>';
+            '<img src="' + photo + '" alt="">' +
+            '<div class="name"></div>';
+          chip.querySelector('.name').textContent = a.name || '';
           rosterRow.appendChild(chip);
         });
 
@@ -201,6 +318,18 @@
           return;
         }
         stateMsg.remove();
+
+        var header = document.createElement('div');
+        header.className = 'section-header';
+        header.innerHTML = '<div class="section-eyebrow">Music</div><div class="section-title">Discography</div><div class="gold-rule"></div>';
+        main.appendChild(header);
+
+        // Build the flat playback order matching on-screen order (album by album, song by song)
+        albums.forEach(function (album) {
+          (album.songIds || []).forEach(function (songId) {
+            if (songsById[songId]) playOrder.push(songId);
+          });
+        });
 
         albums.forEach(function (album) {
           var el = document.createElement('div');
@@ -213,31 +342,106 @@
           head.className = 'album-head';
           head.innerHTML =
             '<img src="' + albumCover + '" alt="">' +
-            '<div class="album-title"></div>';
+            '<div><div class="album-title"></div><div class="album-count"></div></div>';
           head.querySelector('.album-title').textContent = album.title || '';
+          var count = (album.songIds || []).length;
+          head.querySelector('.album-count').textContent = count + ' track' + (count === 1 ? '' : 's');
           el.appendChild(head);
 
-          (album.songIds || []).forEach(function (songId) {
+          (album.songIds || []).forEach(function (songId, i) {
             var s = songsById[songId];
             if (!s) return;
-            var cover = (site.songCovers && site.songCovers[songId]) || s.htrCover || albumCover || '';
             var row = document.createElement('div');
-            row.className = 'song-row';
+            row.className = 'track-row';
+            row.id = 'track-row-' + songId;
             row.innerHTML =
-              '<img class="song-cover" src="' + cover + '" alt="">' +
-              '<div class="song-main">' +
-                '<div class="song-info"><div class="song-title"></div><div class="song-artist"></div></div>' +
-                (s.audio ? '<audio controls preload="none"></audio>' : '') +
-              '</div>';
-            row.querySelector('.song-title').textContent = s.title || '';
-            row.querySelector('.song-artist').textContent = s.artistName || '';
-            var audioEl = row.querySelector('audio');
-            if (audioEl) audioEl.src = s.audio;
+              '<div class="track-num"></div>' +
+              '<div class="track-info"><div class="track-title"></div><div class="track-artist"></div></div>' +
+              '<button class="track-play-btn" id="track-play-' + songId + '">&#9654;</button>';
+            row.querySelector('.track-num').textContent = String(i + 1).padStart(2, '0');
+            row.querySelector('.track-title').textContent = s.title || '';
+            row.querySelector('.track-artist').textContent = s.artistName || '';
+            row.onclick = function () { playSongById(songId); };
             el.appendChild(row);
           });
 
           main.appendChild(el);
         });
+
+        function songCover(s) { return s.htrCover || (s.htrAlbumCover) || ''; }
+
+        window.playSongById = function (songId) {
+          var s = songsById[songId];
+          if (!s || !s.audio) return;
+          var pos = playOrder.indexOf(songId);
+          currentPos = pos === -1 ? 0 : pos;
+          loadAndPlay(songId);
+        };
+
+        function loadAndPlay(songId) {
+          var s = songsById[songId];
+          if (!s) return;
+          document.querySelectorAll('.track-row.playing').forEach(function (r) { r.classList.remove('playing'); });
+          var row = document.getElementById('track-row-' + songId);
+          if (row) row.classList.add('playing');
+
+          audio.src = s.audio;
+          audio.play().catch(function () {});
+
+          document.getElementById('p-thumb').src = songCover(s);
+          document.getElementById('p-title').textContent = s.title || '';
+          document.getElementById('p-sub').textContent = s.artistName || '';
+          document.getElementById('player').classList.add('visible');
+          updatePlayBtn();
+        }
+
+        window.togglePlay = function () {
+          if (!audio.src) {
+            if (playOrder.length) { currentPos = 0; loadAndPlay(playOrder[0]); }
+            return;
+          }
+          if (audio.paused) audio.play().catch(function () {}); else audio.pause();
+          updatePlayBtn();
+        };
+        window.prevTrack = function () {
+          if (!playOrder.length) return;
+          currentPos = (currentPos - 1 + playOrder.length) % playOrder.length;
+          loadAndPlay(playOrder[currentPos]);
+        };
+        window.nextTrack = function () {
+          if (!playOrder.length) return;
+          currentPos = (currentPos + 1) % playOrder.length;
+          loadAndPlay(playOrder[currentPos]);
+        };
+        window.seek = function (e) {
+          var wrap = document.getElementById('progressWrap');
+          var rect = wrap.getBoundingClientRect();
+          var pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          if (audio.duration) audio.currentTime = pct * audio.duration;
+        };
+
+        function updatePlayBtn() {
+          document.getElementById('p-playbtn').innerHTML = (audio.paused ? '&#9654;' : '&#10073;&#10073;');
+          document.querySelectorAll('.track-play-btn').forEach(function (b) { b.innerHTML = '&#9654;'; });
+          if (!audio.paused && currentPos > -1) {
+            var btn = document.getElementById('track-play-' + playOrder[currentPos]);
+            if (btn) btn.innerHTML = '&#10073;&#10073;';
+          }
+        }
+        function fmtTime(sec) {
+          if (!isFinite(sec)) return '0:00';
+          var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+          return m + ':' + String(s).padStart(2, '0');
+        }
+        audio.addEventListener('play', updatePlayBtn);
+        audio.addEventListener('pause', updatePlayBtn);
+        audio.addEventListener('timeupdate', function () {
+          var pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+          document.getElementById('progressFill').style.width = pct + '%';
+          document.getElementById('p-current').textContent = fmtTime(audio.currentTime);
+          document.getElementById('p-duration').textContent = fmtTime(audio.duration);
+        });
+        audio.addEventListener('ended', function () { window.nextTrack(); });
       }
     })();
   </script>
