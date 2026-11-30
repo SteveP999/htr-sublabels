@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Space</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --panel: #15151a;
+    --text: #f1f1f3;
+    --muted: #9a9aa2;
+    --accent: #d49a25;
+    --err: #e05a5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    padding: 40px 20px 24px;
+    text-align: center;
+    border-bottom: 1px solid #222;
+  }
+  header img.logo {
+    max-height: 140px;
+    max-width: 80%;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+  }
+  header p.tagline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  .artist-block {
+    margin-bottom: 44px;
+  }
+  .artist-block h2 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: var(--accent);
+  }
+  .artist-block .artist-genre {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .album {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .album-head {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .album-head img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #222;
+    flex-shrink: 0;
+  }
+  .album-head .album-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .song-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid #222;
+  }
+  .song-row:first-of-type { border-top: none; }
+  .song-title {
+    flex: 1 1 200px;
+    font-size: 14px;
+  }
+  audio {
+    height: 32px;
+    max-width: 280px;
+    flex: 1 1 220px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px 20px 50px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  .state-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 80px 20px;
+    font-size: 15px;
+  }
+  .state-msg.err { color: var(--err); }
+</style>
+</head>
+<body>
+  <header id="labelHeader">
+    <h1 id="labelName">Loading&hellip;</h1>
+    <p class="tagline" id="labelTagline"></p>
+  </header>
+  <main id="main">
+    <div class="state-msg" id="stateMsg">Loading artist space&hellip;</div>
+  </main>
+  <footer>
+    An artist of <a href="https://hellotexasrecords.com" target="_blank" rel="noopener">Hello Texas Records</a>
+  </footer>
+
+  <script>
+    (function () {
+      function qs(name) {
+        return new URLSearchParams(location.search).get(name);
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      var labelId = qs('label');
+      var stateMsg = document.getElementById('stateMsg');
+      var main = document.getElementById('main');
+
+      if (!labelId) {
+        stateMsg.className = 'state-msg err';
+        stateMsg.textContent = 'No artist space specified. Use a link like ?label=some-id.';
+        document.getElementById('labelName').textContent = 'Artist Space';
+        return;
+      }
+
+      fetch('./data/' + encodeURIComponent(labelId) + '.json', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('not found');
+          return res.json();
+        })
+        .then(function (data) {
+          render(data);
+        })
+        .catch(function () {
+          stateMsg.className = 'state-msg err';
+          stateMsg.textContent = "Couldn't find that artist space.";
+          document.getElementById('labelName').textContent = 'Artist Space';
+        });
+
+      function render(data) {
+        document.title = (data.labelName || 'Artist Space');
+        document.getElementById('labelName').textContent = data.labelName || 'Artist Space';
+        document.getElementById('labelTagline').textContent = data.tagline || '';
+        if (data.logo) {
+          var img = document.createElement('img');
+          img.className = 'logo';
+          img.src = data.logo;
+          img.alt = data.labelName || '';
+          document.getElementById('labelHeader').insertBefore(img, document.getElementById('labelName'));
+        }
+
+        var artists = data.artists || [];
+        if (!artists.length) {
+          stateMsg.textContent = 'Nothing here yet.';
+          return;
+        }
+        stateMsg.remove();
+
+        artists.forEach(function (artist) {
+          var block = document.createElement('div');
+          block.className = 'artist-block';
+
+          var h2 = document.createElement('h2');
+          h2.textContent = artist.name || '';
+          block.appendChild(h2);
+
+          if (artist.genre) {
+            var genreEl = document.createElement('div');
+            genreEl.className = 'artist-genre';
+            genreEl.textContent = artist.genre;
+            block.appendChild(genreEl);
+          }
+
+          (artist.albums || []).forEach(function (album) {
+            var albumEl = document.createElement('div');
+            albumEl.className = 'album';
+
+            var head = document.createElement('div');
+            head.className = 'album-head';
+            if (album.cover) {
+              var cov = document.createElement('img');
+              cov.src = album.cover;
+              cov.alt = '';
+              head.appendChild(cov);
+            }
+            var titleEl = document.createElement('div');
+            titleEl.className = 'album-title';
+            titleEl.textContent = album.title || '';
+            head.appendChild(titleEl);
+            albumEl.appendChild(head);
+
+            (album.songs || []).forEach(function (song) {
+              var row = document.createElement('div');
+              row.className = 'song-row';
+
+              var t = document.createElement('div');
+              t.className = 'song-title';
+              t.textContent = song.title || '';
+              row.appendChild(t);
+
+              if (song.audio) {
+                var audio = document.createElement('audio');
+                audio.controls = true;
+                audio.preload = 'none';
+                audio.src = song.audio;
+                row.appendChild(audio);
+              }
+
+              albumEl.appendChild(row);
+            });
+
+            block.appendChild(albumEl);
+          });
+
+          main.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
