@@ -3,7 +3,9 @@
   "labelName": "September Skies",
   "tagline": "",
   "background": "https://raw.githubusercontent.com/SteveP999/htr-sublabels/main/images/stephen-parsons/background.jpg?v=1796071062612",
-  "rosterPhotos": {},
+  "rosterPhotos": {
+    "september-skies": "https://raw.githubusercontent.com/SteveP999/htr-sublabels/main/images/stephen-parsons/roster-september-skies.jpg?v=1796071077569"
+  },
   "albums": [],
   "songCovers": {}
 }
