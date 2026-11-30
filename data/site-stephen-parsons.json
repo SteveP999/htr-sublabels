@@ -4,16 +4,6 @@
   "tagline": "",
   "background": "",
   "rosterPhotos": {},
-  "albums": [
-    {
-      "id": "al_mx3p2dhl",
-      "title": "New Album",
-      "cover": "",
-      "songIds": [
-        "dark_nights_of_the_soul",
-        "keep_the_son_in_your_eyes"
-      ]
-    }
-  ],
+  "albums": [],
   "songCovers": {}
 }
