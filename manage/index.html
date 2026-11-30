@@ -148,6 +148,10 @@
 
   <div id="mainView">
     <div class="card">
+      <h2>Space name</h2>
+      <input type="text" id="labelNameInput" oninput="onLabelNameChange()" placeholder="e.g. Stephen Parsons">
+    </div>
+    <div class="card">
       <h2>Background photo</h2>
       <div class="thumb-row">
         <img class="thumb" id="bgThumb" src="">
@@ -314,6 +318,7 @@
       };
     }
     $('pageTitle').textContent = (site.labelName || 'My Space');
+    $('labelNameInput').value = site.labelName || '';
     renderMain();
   }
 
@@ -338,12 +343,28 @@
     (catalog.artists || []).forEach(function (a) {
       var row = document.createElement('div');
       row.className = 'roster-item';
+      row.style.flexDirection = 'column';
+      row.style.alignItems = 'stretch';
+      row.style.gap = '8px';
+      row.style.paddingBottom = '10px';
+      row.style.borderBottom = '1px solid #242428';
+      var custom = site.rosterPhotos && site.rosterPhotos[a.id];
+      var photoSrc = custom || a.htrRosterPhoto || '';
       row.innerHTML =
-        '<img class="thumb round" src="' + (site.rosterPhotos[a.id] || '') + '">' +
-        '<div class="name"></div>' +
-        '<button class="btn btn-dark">Change</button>';
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<img class="thumb round" src="' + photoSrc + '">' +
+          '<div class="name" style="flex:1"></div>' +
+        '</div>' +
+        '<div class="cover-choice">' +
+          '<button class="btn btn-dark use-htr-roster-btn">Use Hello Texas Records photo</button>' +
+          '<button class="btn btn-dark">Upload my own</button>' +
+        '</div>';
       row.querySelector('.name').textContent = a.name;
-      row.querySelector('button').onclick = function () { pickFile('roster:' + a.id); };
+      var btns = row.querySelectorAll('.cover-choice .btn');
+      btns[0].classList.toggle('active', !custom);
+      btns[0].disabled = !a.htrRosterPhoto;
+      btns[0].onclick = function () { useHtrRosterPhoto(a.id); };
+      btns[1].onclick = function () { pickFile('roster:' + a.id); };
       grid.appendChild(row);
     });
 
@@ -401,8 +422,12 @@
     var al = curAlbum(); if (!al) return;
     al.title = $('albumTitleInput').value;
   }
+  function onLabelNameChange() {
+    site.labelName = $('labelNameInput').value;
+    $('pageTitle').textContent = site.labelName || 'My Space';
+  }
   document.addEventListener('blur', function (e) {
-    if (e.target && e.target.id === 'albumTitleInput') saveSite();
+    if (e.target && (e.target.id === 'albumTitleInput' || e.target.id === 'labelNameInput')) saveSite();
   }, true);
 
   function renderAlbumCover() {
@@ -418,6 +443,11 @@
     al.cover = '';
     renderAlbumCover();
     saveSite('Using Hello Texas Records art');
+  }
+  function useHtrRosterPhoto(artistId) {
+    if (site.rosterPhotos) delete site.rosterPhotos[artistId];
+    renderMain();
+    saveSite('Using Hello Texas Records photo');
   }
 
   function renderAlbumSongs() {
