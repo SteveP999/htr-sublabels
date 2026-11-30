@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>My Space</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --panel: #17171c;
+    --panel2: #1f1f26;
+    --text: #f1f1f3;
+    --muted: #9a9aa2;
+    --accent: #d49a25;
+    --err: #e05a5a;
+    --ok: #5bbf6a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  button, input, select {
+    font-family: inherit; font-size: 16px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px 16px 80px; }
+
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h2 { font-size: 16px; margin: 0 0 10px; color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; }
+
+  .btn {
+    display: block; width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .btn-main { background: var(--accent); color: #1a1205; }
+  .btn-dark { background: var(--panel2); color: var(--text); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid #2c2c33; }
+  .btn-danger { background: transparent; color: var(--err); border: 1px solid #442; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { margin-top: 0; }
+  .btn:disabled { opacity: .5; }
+
+  .card {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  input[type=text] {
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 10px;
+    border: 1px solid #2c2c33;
+    background: #0e0e11;
+    color: var(--text);
+    margin-top: 6px;
+  }
+
+  .thumb-row { display: flex; align-items: center; gap: 14px; }
+  .thumb {
+    width: 64px; height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #222;
+    flex-shrink: 0;
+  }
+  .thumb.round { border-radius: 50%; }
+
+  .roster-grid { display: flex; flex-direction: column; gap: 10px; }
+  .roster-item { display: flex; align-items: center; gap: 12px; }
+  .roster-item .name { flex: 1; font-size: 14px; }
+  .roster-item .btn { width: auto; flex: 0 0 auto; padding: 10px 14px; margin: 0; font-size: 13px; }
+
+  .album-card { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #242428; }
+  .album-card:first-of-type { border-top: none; }
+  .album-card .info { flex: 1; min-width: 0; }
+  .album-card .title { font-size: 15px; }
+  .album-card .count { font-size: 12px; color: var(--muted); }
+
+  .song-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-top: 1px solid #242428;
+  }
+  .song-row:first-of-type { border-top: none; }
+  .song-row .info { flex: 1; min-width: 0; }
+  .song-row .title { font-size: 14px; }
+  .song-row .artist { font-size: 12px; color: var(--muted); }
+  .icon-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 18px; padding: 8px; cursor: pointer; line-height: 1;
+  }
+  .icon-btn.danger { color: var(--err); }
+
+  .pick-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-top: 1px solid #242428;
+  }
+  .pick-row:first-of-type { border-top: none; }
+  .pick-row input[type=checkbox] { width: 22px; height: 22px; }
+  .pick-row .info { flex: 1; }
+
+  .cover-choice { display: flex; gap: 8px; margin-top: 8px; }
+  .cover-choice .btn { margin-top: 0; font-size: 13px; padding: 10px; }
+  .cover-choice .btn.active { outline: 2px solid var(--accent); }
+
+  .toast {
+    position: fixed; left: 16px; right: 16px; bottom: 16px;
+    background: #222; color: #fff; padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; text-align: center; z-index: 50;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  }
+  .toast.err { background: #4a1f1f; color: #ffb4b4; }
+
+  .hidden { display: none !important; }
+  #lockScreen .card { margin-top: 60px; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="wrap">
+  <div class="card">
+    <h1>My Space</h1>
+    <div class="sub">Enter your access code to continue.</div>
+    <input type="text" id="patInput" placeholder="Paste access code" autocomplete="off" autocapitalize="off">
+    <button class="btn btn-main" onclick="unlock()">Continue</button>
+    <div class="sub" id="lockMsg" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="app" class="wrap hidden">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <h1 id="pageTitle">My Space</h1>
+    <button class="btn btn-ghost" style="width:auto;margin:0;padding:8px 12px;font-size:13px" onclick="lock()">Lock</button>
+  </div>
+  <div class="sub" style="margin-bottom:16px">Everything here is yours — it never changes anything on the main Hello Texas Records site.</div>
+
+  <div id="mainView">
+    <div class="card">
+      <h2>Background photo</h2>
+      <div class="thumb-row">
+        <img class="thumb" id="bgThumb" src="">
+        <button class="btn btn-dark" style="width:auto;margin:0;flex:1" onclick="pickFile('bg')">Change background</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Your photos</h2>
+      <div class="roster-grid" id="rosterGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your albums</h2>
+      <div id="albumList"></div>
+      <button class="btn btn-main" onclick="newAlbum()">+ New album</button>
+    </div>
+  </div>
+
+  <div id="albumView" class="hidden">
+    <button class="btn btn-ghost" onclick="closeAlbum()">&larr; Back to My Space</button>
+    <div class="card">
+      <h2>Album name</h2>
+      <input type="text" id="albumTitleInput" oninput="onAlbumTitleChange()">
+    </div>
+    <div class="card">
+      <h2>Album cover</h2>
+      <img class="thumb" id="albumCoverThumb" src="" style="width:100px;height:100px;margin-bottom:8px">
+      <div class="cover-choice">
+        <button class="btn btn-dark" id="useHtrAlbumBtn" onclick="useHtrAlbumCover()">Use Hello Texas Records art</button>
+        <button class="btn btn-dark" onclick="pickFile('albumCover')">Upload my own</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Songs in this album</h2>
+      <div id="albumSongList"></div>
+      <button class="btn btn-main" onclick="openPicker()">+ Add songs</button>
+    </div>
+    <button class="btn btn-danger" onclick="deleteAlbum()">Delete this album</button>
+  </div>
+
+  <div id="pickerView" class="hidden">
+    <button class="btn btn-ghost" onclick="closePicker()">&larr; Back</button>
+    <div class="card">
+      <h2>Add songs</h2>
+      <div id="pickerList"></div>
+      <button class="btn btn-main" onclick="confirmPicker()">Add selected songs</button>
+    </div>
+  </div>
+
+  <div id="songCoverView" class="hidden">
+    <button class="btn btn-ghost" onclick="closeSongCover()">&larr; Back</button>
+    <div class="card">
+      <h2 id="songCoverTitle">Song cover</h2>
+      <img class="thumb" id="songCoverThumb" src="" style="width:100px;height:100px;margin-bottom:8px">
+      <div class="cover-choice">
+        <button class="btn btn-dark" id="useHtrSongBtn" onclick="useHtrSongCover()">Use Hello Texas Records art</button>
+        <button class="btn btn-dark" onclick="pickFile('songCover')">Upload my own</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<input type="file" id="fileInput" accept="image/*">
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  var OWNER = 'SteveP999', REPO = 'htr-sublabels';
+  var LABEL_ID = (new URLSearchParams(location.search).get('label')) || 'stephen-parsons';
+  var PAT_KEY = 'htr_sublabel_pat_' + LABEL_ID;
+  var SITE_PATH = 'data/site-' + LABEL_ID + '.json';
+  var CATALOG_PATH = 'data/catalog-' + LABEL_ID + '.json';
+  var token = localStorage.getItem(PAT_KEY) || '';
+
+  var catalog = { artists: [], songs: [] };
+  var songsById = {};
+  var site = null;
+  var currentAlbumId = null;
+  var pickerSelected = {};
+  var currentSongCoverId = null;
+  var pendingUploadTarget = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(msg, isErr) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isErr ? ' err' : '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.add('hidden'); }, 3200);
+  }
+
+  // ---------- GitHub ----------
+  async function ghGet(path) {
+    var res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path + '?ts=' + Date.now(), {
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (res.status === 404) return null;
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.message || ('GitHub error ' + res.status));
+    return data;
+  }
+  async function ghPut(path, message, b64content) {
+    var existing = await ghGet(path);
+    var body = { message: message, content: b64content };
+    if (existing) body.sha = existing.sha;
+    var res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.message || ('GitHub error ' + res.status));
+    return data;
+  }
+  function b64FromText(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function rawUrl(path) { return 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/main/' + path + '?v=' + Date.now(); }
+
+  // ---------- auth ----------
+  async function unlock() {
+    var val = $('patInput').value.trim();
+    if (!val) return;
+    $('lockMsg').textContent = 'Checking…';
+    token = val;
+    try {
+      var res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, {
+        headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' }
+      });
+      if (!res.ok) throw new Error('That code didn’t work.');
+      localStorage.setItem(PAT_KEY, val);
+      $('lockScreen').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      await loadAll();
+    } catch (e) {
+      $('lockMsg').textContent = e.message;
+    }
+  }
+  function lock() {
+    localStorage.removeItem(PAT_KEY);
+    location.reload();
+  }
+
+  // ---------- load ----------
+  async function loadAll() {
+    var catRes = await fetch(CATALOG_PATH.replace('data/', './data/') , { cache: 'no-store' }).catch(function(){return null;});
+    if (catRes && catRes.ok) catalog = await catRes.json();
+    songsById = {};
+    (catalog.songs || []).forEach(function (s) { songsById[s.id] = s; });
+
+    var siteFile = await ghGet(SITE_PATH);
+    if (siteFile) {
+      site = JSON.parse(decodeURIComponent(escape(atob(siteFile.content))));
+    } else {
+      site = {
+        labelId: LABEL_ID,
+        labelName: (catalog.artists[0] && catalog.artists[0].name) || LABEL_ID,
+        tagline: '',
+        background: '',
+        rosterPhotos: {},
+        albums: [],
+        songCovers: {}
+      };
+    }
+    $('pageTitle').textContent = (site.labelName || 'My Space');
+    renderMain();
+  }
+
+  async function saveSite(successMsg) {
+    try {
+      await ghPut(SITE_PATH, 'Sub-label: update site data', b64FromText(JSON.stringify(site, null, 2)));
+      if (successMsg) toast(successMsg);
+    } catch (e) {
+      toast('Could not save: ' + e.message, true);
+    }
+  }
+
+  // ---------- render: main ----------
+  function renderMain() {
+    $('bgThumb').src = site.background || '';
+    var grid = $('rosterGrid'); grid.innerHTML = '';
+    (catalog.artists || []).forEach(function (a) {
+      var row = document.createElement('div');
+      row.className = 'roster-item';
+      row.innerHTML =
+        '<img class="thumb round" src="' + (site.rosterPhotos[a.id] || '') + '">' +
+        '<div class="name"></div>' +
+        '<button class="btn btn-dark">Change</button>';
+      row.querySelector('.name').textContent = a.name;
+      row.querySelector('button').onclick = function () { pickFile('roster:' + a.id); };
+      grid.appendChild(row);
+    });
+
+    var list = $('albumList'); list.innerHTML = '';
+    if (!site.albums.length) {
+      var empty = document.createElement('div');
+      empty.className = 'sub';
+      empty.style.padding = '8px 0';
+      empty.textContent = 'No albums yet — tap "+ New album" to start.';
+      list.appendChild(empty);
+    }
+    site.albums.forEach(function (al) {
+      var firstSong = songsById[(al.songIds || [])[0]];
+      var cover = al.cover || (firstSong && (firstSong.htrAlbumCover || firstSong.htrCover)) || '';
+      var card = document.createElement('div');
+      card.className = 'album-card';
+      card.innerHTML =
+        '<img class="thumb" src="' + cover + '">' +
+        '<div class="info"><div class="title"></div><div class="count"></div></div>' +
+        '<button class="btn btn-dark" style="width:auto;margin:0;padding:10px 14px;font-size:13px">Edit</button>';
+      card.querySelector('.title').textContent = al.title || '(untitled)';
+      card.querySelector('.count').textContent = (al.songIds || []).length + ' song' + ((al.songIds||[]).length === 1 ? '' : 's');
+      card.querySelector('button').onclick = function () { openAlbum(al.id); };
+      list.appendChild(card);
+    });
+  }
+
+  // ---------- albums ----------
+  function newAlbum() {
+    var al = { id: 'al_' + Date.now().toString(36), title: 'New Album', cover: '', songIds: [] };
+    site.albums.push(al);
+    saveSite();
+    renderMain();
+    openAlbum(al.id);
+  }
+
+  function openAlbum(id) {
+    currentAlbumId = id;
+    var al = site.albums.find(function (a) { return a.id === id; });
+    if (!al) return;
+    $('albumTitleInput').value = al.title || '';
+    renderAlbumCover();
+    renderAlbumSongs();
+    $('mainView').classList.add('hidden');
+    $('albumView').classList.remove('hidden');
+  }
+  function closeAlbum() {
+    $('albumView').classList.add('hidden');
+    $('mainView').classList.remove('hidden');
+    renderMain();
+  }
+  function curAlbum() { return site.albums.find(function (a) { return a.id === currentAlbumId; }); }
+
+  function onAlbumTitleChange() {
+    var al = curAlbum(); if (!al) return;
+    al.title = $('albumTitleInput').value;
+  }
+  document.addEventListener('blur', function (e) {
+    if (e.target && e.target.id === 'albumTitleInput') saveSite();
+  }, true);
+
+  function renderAlbumCover() {
+    var al = curAlbum(); if (!al) return;
+    var firstSong = songsById[(al.songIds || [])[0]];
+    var htrDefault = firstSong && (firstSong.htrAlbumCover || firstSong.htrCover);
+    $('albumCoverThumb').src = al.cover || htrDefault || '';
+    $('useHtrAlbumBtn').classList.toggle('active', !al.cover);
+    $('useHtrAlbumBtn').disabled = !htrDefault;
+  }
+  function useHtrAlbumCover() {
+    var al = curAlbum(); if (!al) return;
+    al.cover = '';
+    renderAlbumCover();
+    saveSite('Using Hello Texas Records art');
+  }
+
+  function renderAlbumSongs() {
+    var al = curAlbum(); if (!al) return;
+    var list = $('albumSongList'); list.innerHTML = '';
+    if (!(al.songIds || []).length) {
+      var empty = document.createElement('div');
+      empty.className = 'sub'; empty.style.padding = '8px 0';
+      empty.textContent = 'No songs yet — tap "+ Add songs" below.';
+      list.appendChild(empty);
+      return;
+    }
+    al.songIds.forEach(function (songId, idx) {
+      var s = songsById[songId];
+      if (!s) return;
+      var cover = (site.songCovers && site.songCovers[songId]) || s.htrCover || '';
+      var row = document.createElement('div');
+      row.className = 'song-row';
+      row.innerHTML =
+        '<img class="thumb" style="width:40px;height:40px" src="' + cover + '">' +
+        '<div class="info"><div class="title"></div><div class="artist"></div></div>' +
+        '<button class="icon-btn" title="Move up">▲</button>' +
+        '<button class="icon-btn" title="Move down">▼</button>' +
+        '<button class="icon-btn" title="Cover">\u{1F5BC}</button>' +
+        '<button class="icon-btn danger" title="Remove">✕</button>';
+      row.querySelector('.title').textContent = s.title || '';
+      row.querySelector('.artist').textContent = s.artistName || '';
+      var btns = row.querySelectorAll('.icon-btn');
+      btns[0].onclick = function () { moveSong(idx, -1); };
+      btns[1].onclick = function () { moveSong(idx, 1); };
+      btns[2].onclick = function () { openSongCover(songId); };
+      btns[3].onclick = function () { removeSong(idx); };
+      list.appendChild(row);
+    });
+  }
+  function moveSong(idx, dir) {
+    var al = curAlbum(); if (!al) return;
+    var j = idx + dir;
+    if (j < 0 || j >= al.songIds.length) return;
+    var tmp = al.songIds[idx]; al.songIds[idx] = al.songIds[j]; al.songIds[j] = tmp;
+    renderAlbumSongs();
+    saveSite();
+  }
+  function removeSong(idx) {
+    var al = curAlbum(); if (!al) return;
+    al.songIds.splice(idx, 1);
+    renderAlbumSongs();
+    renderAlbumCover();
+    saveSite();
+  }
+  function deleteAlbum() {
+    if (!confirm('Delete this whole album? This can’t be undone here.')) return;
+    site.albums = site.albums.filter(function (a) { return a.id !== currentAlbumId; });
+    saveSite('Album deleted');
+    closeAlbum();
+  }
+
+  // ---------- song picker ----------
+  function openPicker() {
+    pickerSelected = {};
+    var al = curAlbum();
+    var already = {}; (al.songIds || []).forEach(function (id) { already[id] = true; });
+    var list = $('pickerList'); list.innerHTML = '';
+    (catalog.songs || []).forEach(function (s) {
+      if (already[s.id]) return;
+      var row = document.createElement('div');
+      row.className = 'pick-row';
+      row.innerHTML =
+        '<input type="checkbox">' +
+        '<div class="info"><div class="title"></div><div class="artist"></div></div>';
+      row.querySelector('.title').textContent = s.title || '';
+      row.querySelector('.artist').textContent = s.artistName || '';
+      var cb = row.querySelector('input');
+      cb.onchange = function () { pickerSelected[s.id] = cb.checked; };
+      list.appendChild(row);
+    });
+    $('mainView').classList.add('hidden');
+    $('albumView').classList.add('hidden');
+    $('pickerView').classList.remove('hidden');
+  }
+  function closePicker() {
+    $('pickerView').classList.add('hidden');
+    $('albumView').classList.remove('hidden');
+  }
+  function confirmPicker() {
+    var al = curAlbum(); if (!al) return;
+    Object.keys(pickerSelected).forEach(function (id) {
+      if (pickerSelected[id]) al.songIds.push(id);
+    });
+    closePicker();
+    renderAlbumSongs();
+    renderAlbumCover();
+    saveSite('Songs added');
+  }
+
+  // ---------- per-song cover ----------
+  function openSongCover(songId) {
+    currentSongCoverId = songId;
+    var s = songsById[songId];
+    $('songCoverTitle').textContent = 'Cover for: ' + (s ? s.title : '');
+    renderSongCover();
+    $('albumView').classList.add('hidden');
+    $('songCoverView').classList.remove('hidden');
+  }
+  function closeSongCover() {
+    $('songCoverView').classList.add('hidden');
+    $('albumView').classList.remove('hidden');
+    renderAlbumSongs();
+  }
+  function renderSongCover() {
+    var s = songsById[currentSongCoverId];
+    var custom = site.songCovers && site.songCovers[currentSongCoverId];
+    $('songCoverThumb').src = custom || (s && s.htrCover) || '';
+    $('useHtrSongBtn').classList.toggle('active', !custom);
+    $('useHtrSongBtn').disabled = !(s && s.htrCover);
+  }
+  function useHtrSongCover() {
+    if (site.songCovers) delete site.songCovers[currentSongCoverId];
+    renderSongCover();
+    saveSite('Using Hello Texas Records art');
+  }
+
+  // ---------- image upload ----------
+  function pickFile(target) {
+    pendingUploadTarget = target;
+    $('fileInput').value = '';
+    $('fileInput').click();
+  }
+  document.getElementById('fileInput').addEventListener('change', async function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var target = pendingUploadTarget;
+    toast('Uploading…');
+    try {
+      var blob = await compressImage(file, 1600, 0.85);
+      var b64 = await blobToBase64(blob);
+      var path;
+      if (target === 'bg') path = 'images/' + LABEL_ID + '/background.jpg';
+      else if (target.indexOf('roster:') === 0) path = 'images/' + LABEL_ID + '/roster-' + target.slice(7) + '.jpg';
+      else if (target === 'albumCover') path = 'images/' + LABEL_ID + '/album-' + currentAlbumId + '.jpg';
+      else if (target === 'songCover') path = 'images/' + LABEL_ID + '/song-' + currentSongCoverId + '.jpg';
+      else return;
+
+      await ghPut(path, 'Sub-label: upload image', b64);
+      var url = rawUrl(path);
+
+      if (target === 'bg') { site.background = url; $('bgThumb').src = url; }
+      else if (target.indexOf('roster:') === 0) {
+        var aid = target.slice(7);
+        site.rosterPhotos[aid] = url;
+        renderMain();
+      } else if (target === 'albumCover') {
+        curAlbum().cover = url;
+        renderAlbumCover();
+      } else if (target === 'songCover') {
+        site.songCovers = site.songCovers || {};
+        site.songCovers[currentSongCoverId] = url;
+        renderSongCover();
+      }
+      await saveSite('Photo saved');
+    } catch (err) {
+      toast('Upload failed: ' + err.message, true);
+    }
+  });
+
+  function compressImage(file, maxDim, quality) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var width = img.width, height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error('Could not process that photo')); return; }
+          resolve(blob);
+        }, 'image/jpeg', quality);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Could not read that photo')); };
+      img.src = url;
+    });
+  }
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onloadend = function () { resolve(reader.result.split(',')[1]); };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // ---------- boot ----------
+  if (token) {
+    $('lockScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    loadAll().catch(function (e) { toast('Could not load: ' + e.message, true); });
+  }
+</script>
+</body>
+</html>
