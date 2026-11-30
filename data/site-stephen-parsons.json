@@ -15,7 +15,11 @@
       "id": "al_mx3qi6a2",
       "title": "Test 1",
       "cover": "https://raw.githubusercontent.com/SteveP999/htr-sublabels/main/images/stephen-parsons/album-al_mx3qi6a2.jpg?v=1796071401763",
-      "songIds": []
+      "songIds": [
+        "love_for_eternity",
+        "done_with_the_damage",
+        "rise_up"
+      ]
     }
   ],
   "songCovers": {}
