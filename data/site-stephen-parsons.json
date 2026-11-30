@@ -4,13 +4,6 @@
   "tagline": "",
   "background": "",
   "rosterPhotos": {},
-  "albums": [
-    {
-      "id": "al_mx3oyoeg",
-      "title": "New Album",
-      "cover": "",
-      "songIds": []
-    }
-  ],
+  "albums": [],
   "songCovers": {}
 }
