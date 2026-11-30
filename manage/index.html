@@ -294,7 +294,7 @@
 
   // ---------- load ----------
   async function loadAll() {
-    var catRes = await fetch(CATALOG_PATH.replace('data/', './data/') , { cache: 'no-store' }).catch(function(){return null;});
+    var catRes = await fetch(CATALOG_PATH.replace('data/', '../data/') , { cache: 'no-store' }).catch(function(){return null;});
     if (catRes && catRes.ok) catalog = await catRes.json();
     songsById = {};
     (catalog.songs || []).forEach(function (s) { songsById[s.id] = s; });
