@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0b0b0d;
-    --panel: #15151a;
+    --panel: #16161b;
     --text: #f1f1f3;
     --muted: #9a9aa2;
     --accent: #d49a25;
@@ -20,86 +20,102 @@
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  header {
-    padding: 40px 20px 24px;
+  .hero {
+    position: relative;
+    padding: 56px 20px 28px;
     text-align: center;
+    background-size: cover;
+    background-position: center;
     border-bottom: 1px solid #222;
   }
-  header img.logo {
-    max-height: 140px;
-    max-width: 80%;
-    margin-bottom: 12px;
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(11,11,13,.85));
   }
-  header h1 {
+  .hero > * { position: relative; z-index: 1; }
+  .hero h1 {
     margin: 0 0 6px;
-    font-size: 28px;
-    letter-spacing: 0.5px;
+    font-size: 26px;
   }
-  header p.tagline {
-    margin: 0;
+  .hero p.tagline { margin: 0; color: #e5e5e8; font-size: 14px; }
+
+  .roster-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 16px 16px 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .roster-chip {
+    flex: 0 0 auto;
+    text-align: center;
+    width: 68px;
+  }
+  .roster-chip img {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #222;
+    border: 2px solid #2a2a2f;
+  }
+  .roster-chip .name {
+    font-size: 11px;
     color: var(--muted);
-    font-size: 15px;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  main {
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 24px 16px 60px;
-  }
-  .artist-block {
-    margin-bottom: 44px;
-  }
-  .artist-block h2 {
-    font-size: 20px;
-    margin: 0 0 4px;
-    color: var(--accent);
-  }
-  .artist-block .artist-genre {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 18px;
-  }
+
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+
   .album {
     background: var(--panel);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 18px;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
   }
   .album-head {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .album-head img {
-    width: 64px;
-    height: 64px;
+    width: 56px; height: 56px;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 8px;
     background: #222;
     flex-shrink: 0;
   }
-  .album-head .album-title {
-    font-weight: 600;
-    font-size: 16px;
-  }
+  .album-title { font-weight: 600; font-size: 16px; }
+
   .song-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    padding: 8px 0;
-    border-top: 1px solid #222;
+    padding: 9px 0;
+    border-top: 1px solid #242428;
   }
   .song-row:first-of-type { border-top: none; }
-  .song-title {
-    flex: 1 1 200px;
-    font-size: 14px;
+  .song-cover {
+    width: 38px; height: 38px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #222;
+    flex-shrink: 0;
   }
+  .song-info { flex: 1; min-width: 0; }
+  .song-title { font-size: 14px; }
+  .song-artist { font-size: 11px; color: var(--muted); }
   audio {
     height: 32px;
-    max-width: 280px;
-    flex: 1 1 220px;
+    width: 100%;
+    margin-top: 6px;
   }
+  .song-main { width: 100%; }
+
   footer {
     text-align: center;
     color: var(--muted);
@@ -110,19 +126,20 @@
   .state-msg {
     text-align: center;
     color: var(--muted);
-    padding: 80px 20px;
+    padding: 70px 20px;
     font-size: 15px;
   }
   .state-msg.err { color: var(--err); }
 </style>
 </head>
 <body>
-  <header id="labelHeader">
+  <div class="hero" id="hero">
     <h1 id="labelName">Loading&hellip;</h1>
     <p class="tagline" id="labelTagline"></p>
-  </header>
+  </div>
+  <div class="roster-row" id="rosterRow"></div>
   <main id="main">
-    <div class="state-msg" id="stateMsg">Loading artist space&hellip;</div>
+    <div class="state-msg" id="stateMsg">Loading&hellip;</div>
   </main>
   <footer>
     An artist of <a href="https://hellotexasrecords.com" target="_blank" rel="noopener">Hello Texas Records</a>
@@ -130,14 +147,7 @@
 
   <script>
     (function () {
-      function qs(name) {
-        return new URLSearchParams(location.search).get(name);
-      }
-      function esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-        });
-      }
+      function qs(name) { return new URLSearchParams(location.search).get(name); }
 
       var labelId = qs('label');
       var stateMsg = document.getElementById('stateMsg');
@@ -150,96 +160,83 @@
         return;
       }
 
-      fetch('./data/' + encodeURIComponent(labelId) + '.json', { cache: 'no-store' })
-        .then(function (res) {
-          if (!res.ok) throw new Error('not found');
-          return res.json();
-        })
-        .then(function (data) {
-          render(data);
-        })
-        .catch(function () {
-          stateMsg.className = 'state-msg err';
-          stateMsg.textContent = "Couldn't find that artist space.";
-          document.getElementById('labelName').textContent = 'Artist Space';
-        });
+      Promise.all([
+        fetch('./data/catalog-' + encodeURIComponent(labelId) + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { songs: [], artists: [] }; }),
+        fetch('./data/site-' + encodeURIComponent(labelId) + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      ]).then(function (results) {
+        render(results[0], results[1]);
+      }).catch(function () {
+        stateMsg.className = 'state-msg err';
+        stateMsg.textContent = "Couldn't load that artist space.";
+      });
 
-      function render(data) {
-        document.title = (data.labelName || 'Artist Space');
-        document.getElementById('labelName').textContent = data.labelName || 'Artist Space';
-        document.getElementById('labelTagline').textContent = data.tagline || '';
-        if (data.logo) {
-          var img = document.createElement('img');
-          img.className = 'logo';
-          img.src = data.logo;
-          img.alt = data.labelName || '';
-          document.getElementById('labelHeader').insertBefore(img, document.getElementById('labelName'));
+      function render(catalog, site) {
+        var songsById = {};
+        (catalog.songs || []).forEach(function (s) { songsById[s.id] = s; });
+
+        var labelName = (site && site.labelName) || (catalog.artists && catalog.artists[0] && catalog.artists[0].name) || 'Artist Space';
+        document.title = labelName;
+        document.getElementById('labelName').textContent = labelName;
+        document.getElementById('labelTagline').textContent = (site && site.tagline) || '';
+
+        if (site && site.background) {
+          document.getElementById('hero').style.backgroundImage =
+            'linear-gradient(180deg, rgba(0,0,0,.25), rgba(11,11,13,.9)), url("' + site.background + '")';
         }
 
-        var artists = data.artists || [];
-        if (!artists.length) {
-          stateMsg.textContent = 'Nothing here yet.';
+        var rosterRow = document.getElementById('rosterRow');
+        (catalog.artists || []).forEach(function (a) {
+          var photo = site && site.rosterPhotos && site.rosterPhotos[a.id];
+          var chip = document.createElement('div');
+          chip.className = 'roster-chip';
+          chip.innerHTML =
+            '<img src="' + (photo || '') + '" alt="">' +
+            '<div class="name">' + (a.name || '') + '</div>';
+          rosterRow.appendChild(chip);
+        });
+
+        var albums = (site && site.albums) || [];
+        if (!albums.length) {
+          stateMsg.textContent = labelName + "'s space is just getting started — check back soon.";
           return;
         }
         stateMsg.remove();
 
-        artists.forEach(function (artist) {
-          var block = document.createElement('div');
-          block.className = 'artist-block';
+        albums.forEach(function (album) {
+          var el = document.createElement('div');
+          el.className = 'album';
 
-          var h2 = document.createElement('h2');
-          h2.textContent = artist.name || '';
-          block.appendChild(h2);
+          var firstSong = songsById[(album.songIds || [])[0]];
+          var albumCover = album.cover || (firstSong && (firstSong.htrAlbumCover || firstSong.htrCover)) || '';
 
-          if (artist.genre) {
-            var genreEl = document.createElement('div');
-            genreEl.className = 'artist-genre';
-            genreEl.textContent = artist.genre;
-            block.appendChild(genreEl);
-          }
+          var head = document.createElement('div');
+          head.className = 'album-head';
+          head.innerHTML =
+            '<img src="' + albumCover + '" alt="">' +
+            '<div class="album-title"></div>';
+          head.querySelector('.album-title').textContent = album.title || '';
+          el.appendChild(head);
 
-          (artist.albums || []).forEach(function (album) {
-            var albumEl = document.createElement('div');
-            albumEl.className = 'album';
-
-            var head = document.createElement('div');
-            head.className = 'album-head';
-            if (album.cover) {
-              var cov = document.createElement('img');
-              cov.src = album.cover;
-              cov.alt = '';
-              head.appendChild(cov);
-            }
-            var titleEl = document.createElement('div');
-            titleEl.className = 'album-title';
-            titleEl.textContent = album.title || '';
-            head.appendChild(titleEl);
-            albumEl.appendChild(head);
-
-            (album.songs || []).forEach(function (song) {
-              var row = document.createElement('div');
-              row.className = 'song-row';
-
-              var t = document.createElement('div');
-              t.className = 'song-title';
-              t.textContent = song.title || '';
-              row.appendChild(t);
-
-              if (song.audio) {
-                var audio = document.createElement('audio');
-                audio.controls = true;
-                audio.preload = 'none';
-                audio.src = song.audio;
-                row.appendChild(audio);
-              }
-
-              albumEl.appendChild(row);
-            });
-
-            block.appendChild(albumEl);
+          (album.songIds || []).forEach(function (songId) {
+            var s = songsById[songId];
+            if (!s) return;
+            var cover = (site.songCovers && site.songCovers[songId]) || s.htrCover || albumCover || '';
+            var row = document.createElement('div');
+            row.className = 'song-row';
+            row.innerHTML =
+              '<img class="song-cover" src="' + cover + '" alt="">' +
+              '<div class="song-main">' +
+                '<div class="song-info"><div class="song-title"></div><div class="song-artist"></div></div>' +
+                (s.audio ? '<audio controls preload="none"></audio>' : '') +
+              '</div>';
+            row.querySelector('.song-title').textContent = s.title || '';
+            row.querySelector('.song-artist').textContent = s.artistName || '';
+            var audioEl = row.querySelector('audio');
+            if (audioEl) audioEl.src = s.audio;
+            el.appendChild(row);
           });
 
-          main.appendChild(block);
+          main.appendChild(el);
         });
       }
     })();
