@@ -317,7 +317,12 @@
     renderMain();
   }
 
-  async function saveSite(successMsg) {
+  var __saveChain = Promise.resolve();
+  function saveSite(successMsg) {
+    __saveChain = __saveChain.then(function () { return doSaveSite(successMsg); });
+    return __saveChain;
+  }
+  async function doSaveSite(successMsg) {
     try {
       await ghPut(SITE_PATH, 'Sub-label: update site data', b64FromText(JSON.stringify(site, null, 2)));
       if (successMsg) toast(successMsg);
