@@ -10,6 +10,13 @@
     "silent-oblivion": "https://raw.githubusercontent.com/SteveP999/htr-sublabels/main/images/stephen-parsons/roster-silent-oblivion.jpg?v=1796071262600",
     "bender": "https://raw.githubusercontent.com/SteveP999/htr-sublabels/main/images/stephen-parsons/roster-bender.jpg?v=1796071342780"
   },
-  "albums": [],
+  "albums": [
+    {
+      "id": "al_mx3qi6a2",
+      "title": "New Album",
+      "cover": "",
+      "songIds": []
+    }
+  ],
   "songCovers": {}
 }
